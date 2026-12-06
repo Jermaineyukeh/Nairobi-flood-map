@@ -14,17 +14,19 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedControl"] { visibility: hidden; height: 0; }
 .block-container { padding: 0 !important; max-width: 100% !important; }
 [data-testid="stVerticalBlock"] { gap: 0; }
-.st-key-brand { position: fixed; top: 26px; left: 36px; z-index: 50; max-width: 440px; text-shadow: 0 2px 14px #000; }
+.st-key-brand { position: fixed; top: 22px; left: 28px; z-index: 50; max-width: 470px; padding: 16px 22px;
+                background: rgba(11,11,12,0.78); backdrop-filter: blur(12px); border-radius: 14px; }
 .st-key-tools { position: fixed; top: 22px; right: 32px; z-index: 50; width: 190px; }
-.st-key-stats { position: fixed; bottom: 26px; left: 36px; z-index: 50; text-shadow: 0 2px 14px #000; }
+.st-key-stats { position: fixed; bottom: 22px; left: 28px; z-index: 50; padding: 14px 26px;
+                background: rgba(11,11,12,0.78); backdrop-filter: blur(12px); border-radius: 14px; }
 .st-key-detail { position: fixed; top: 92px; right: 32px; width: 330px; z-index: 50; padding: 18px 20px;
                  background: rgba(11,11,12,0.8); backdrop-filter: blur(14px); border-radius: 14px;
                  border: 1px solid rgba(255,255,255,0.08); }
 .title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1; }
-.sub { color: #B4B4B9; font-size: 0.85rem; margin-top: 0.35rem; }
-.stats { display: flex; gap: 2.2rem; align-items: baseline; }
-.stat .n { font-size: 1.9rem; font-weight: 500; letter-spacing: -1px; }
-.stat .l { color: #B4B4B9; font-size: 0.8rem; }
+.sub { color: #D6D6DA; font-size: 0.9rem; line-height: 1.4; margin-top: 0.4rem; }
+.stats { display: flex; gap: 2.4rem; align-items: baseline; }
+.stat .n { font-size: 1.9rem; font-weight: 500; letter-spacing: -1px; color: #FFFFFF; }
+.stat .l { color: #D6D6DA; font-size: 0.85rem; white-space: nowrap; }
 .dot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.4rem; }
 .h { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.4px; }
 .k { color: #9A9A9F; font-size: 0.75rem; margin-top: 0.8rem; }
@@ -113,18 +115,18 @@ shown = grid[grid["level"].isin(levels) & (grid["score"] >= min_score)].copy()
 shown["colour"] = shown["level"].map(COLOURS)
 shown["score"] = shown["score"].round(3)
 layers = [pdk.Layer("ScatterplotLayer", shown, id="grid", get_position=["lon", "lat"],
-                    get_fill_color="colour", get_radius=180, radius_min_pixels=3,
-                    radius_max_pixels=16, opacity=0.9, pickable=True)]
+                    get_fill_color="colour", get_radius=190, radius_min_pixels=4,
+                    radius_max_pixels=18, opacity=1.0, pickable=True)]
 
 if show_bld and len(bld):
     cols_b = ["structure_id", "lon", "lat", "nearest_point_id", "distance_m", "score", "level"]
     pts = bld[bld["level"].isin(ORDER)][cols_b].copy()
     pts["score"] = pts["score"].round(3)
-    layers.append(pdk.Layer("ScatterplotLayer", pts, id="structures", get_position=["lon", "lat"],
-                            get_fill_color=[110, 170, 180], get_radius=60, radius_min_pixels=3,
-                            radius_max_pixels=9, pickable=True))
+    layers.insert(0, pdk.Layer("ScatterplotLayer", pts, id="structures", get_position=["lon", "lat"],
+                               get_fill_color=[110, 170, 180, 150], get_radius=60, radius_min_pixels=2,
+                               radius_max_pixels=7, pickable=True))
 
-view = pdk.ViewState(latitude=float(grid["lat"].mean()), longitude=float(grid["lon"].mean()), zoom=10.7)
+view = pdk.ViewState(latitude=float(grid["lat"].mean()), longitude=float(grid["lon"].mean()), zoom=11.3)
 tooltip = {"html": "<b>{level}</b> · score {score}",
            "style": {"backgroundColor": "#0B0B0C", "color": "#ECECEC", "border": "1px solid #3A86BF"}}
 deck = pdk.Deck(layers=layers, initial_view_state=view, tooltip=tooltip, map_style="dark")
