@@ -14,68 +14,61 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedControl"] { visibility: hidden; height: 0; }
 .block-container { padding: 0 !important; max-width: 100% !important; }
 [data-testid="stVerticalBlock"] { gap: 0; }
+.st-key-settings [data-testid="stVerticalBlock"], .st-key-datapanel [data-testid="stVerticalBlock"] { gap: 0.8rem; }
 
 /* positions */
 .st-key-brand { position: fixed; top: 22px; left: 28px; z-index: 50; width: fit-content; padding: 16px 24px; border-radius: 26px; }
-.st-key-tools { position: fixed; top: 22px; right: 32px; z-index: 50; width: 200px; }
+.st-key-tools { position: fixed; top: 22px; right: 32px; z-index: 80; width: 200px; }
 .st-key-stats { position: fixed; bottom: 22px; left: 28px; z-index: 50; width: fit-content; padding: 12px 28px; border-radius: 999px; }
 .st-key-detail { position: fixed; top: 92px; right: 32px; width: 330px; z-index: 50; padding: 20px 24px; border-radius: 26px; }
+.st-key-settings { position: fixed; top: 76px; right: 32px; width: 320px; z-index: 60; padding: 20px 24px; border-radius: 24px;
+                   transform-origin: top right; }
+.st-key-datapanel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(920px, 92vw);
+                    max-height: 82vh; overflow-y: auto !important; z-index: 70; padding: 24px 28px; border-radius: 24px;
+                    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 0 0 100vmax rgba(0,0,0,0.45), 0 24px 60px rgba(0,0,0,0.55); }
 .st-key-brand [data-testid="stElementContainer"], .st-key-stats [data-testid="stElementContainer"],
 .st-key-detail [data-testid="stElementContainer"], .st-key-brand [data-testid="stMarkdownContainer"],
 .st-key-stats [data-testid="stMarkdownContainer"], .st-key-detail [data-testid="stMarkdownContainer"] { margin: 0; padding: 0; }
 
-/* liquid glass: soft tint, blur, rim light, inner glow */
-.st-key-brand, .st-key-stats, .st-key-detail, .st-key-tools button,
-[data-testid="stPopoverBody"], [data-testid="stPopoverBody"] button {
+/* glass: soft tint, blur, faint rim and inner glow */
+.st-key-brand, .st-key-stats, .st-key-detail, .st-key-settings, .st-key-datapanel,
+.st-key-tools button, .st-key-settings button, .st-key-datapanel button {
     background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.015) 40%, rgba(255,255,255,0.03) 100%),
-                rgba(14,16,20,0.42) !important;
+                rgba(14,16,20,0.5) !important;
     -webkit-backdrop-filter: blur(22px) saturate(130%); backdrop-filter: blur(22px) saturate(130%);
     border: 1px solid rgba(255,255,255,0.09) !important;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), inset 0 -12px 24px rgba(255,255,255,0.01), 0 14px 38px rgba(0,0,0,0.42);
-    overflow: hidden;
     transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.4s ease; }
-.st-key-tools button, [data-testid="stPopoverBody"] button { position: relative; color: #FFFFFF !important; border-radius: 999px !important; }
-[data-testid="stPopoverBody"] { border-radius: 24px !important; background-color: rgba(14,16,20,0.7) !important; }
+.st-key-brand, .st-key-stats, .st-key-detail, .st-key-settings { overflow: hidden; }
+.st-key-datapanel { background-color: rgba(14,16,20,0.78) !important; }
+.st-key-settings { background-color: rgba(14,16,20,0.72) !important; }
+.st-key-tools button, .st-key-settings button, .st-key-datapanel button { position: relative; color: #FFFFFF !important; border-radius: 999px !important; }
 
-/* rim light */
-.st-key-brand::before, .st-key-stats::before, .st-key-detail::before, .st-key-tools button::before,
-[data-testid="stPopoverBody"]::before, [data-testid="stPopoverBody"] button::before {
+/* faint rim light */
+.st-key-brand::before, .st-key-stats::before, .st-key-detail::before, .st-key-settings::before,
+.st-key-tools button::before, .st-key-settings button::before, .st-key-datapanel button::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0.5;
     background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.02) 70%, rgba(255,255,255,0.14));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude;
-    transition: opacity 0.4s ease; }
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; }
 
-/* hover lift and glow */
-.st-key-brand:hover, .st-key-stats:hover, .st-key-detail:hover, .st-key-tools button:hover,
-[data-testid="stPopoverBody"] button:hover {
+/* hover: small lift and a soft blue glow */
+.st-key-brand:hover, .st-key-stats:hover, .st-key-detail:hover,
+.st-key-tools button:hover, .st-key-settings button:hover, .st-key-datapanel button:hover {
     transform: translateY(-2px) scale(1.008);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -12px 24px rgba(255,255,255,0.015),
                 0 18px 46px rgba(58,134,191,0.18), 0 0 0 1px rgba(255,255,255,0.05); }
-.st-key-brand:hover::before, .st-key-stats:hover::before, .st-key-detail:hover::before,
-.st-key-tools button:hover::before, [data-testid="stPopoverBody"] button:hover::before { opacity: 0.8; }
 
-
-/* both panels drop down under the buttons, top right */
-div[data-baseweb="popover"]:has([data-testid="stPopoverBody"]) {
-    position: fixed !important; top: 76px !important; right: 32px !important; left: auto !important;
-    bottom: auto !important; transform: none !important; z-index: 100 !important; }
-[data-testid="stPopoverBody"]:has(.setpanel) { width: 320px !important; }
-[data-testid="stPopoverBody"]:has(.datapanel) { width: min(920px, calc(100vw - 64px)) !important;
-    max-height: calc(100vh - 120px); overflow-y: auto !important; }
-.setpanel, .datapanel { display: none; }
-
-/* smooth open */
-[data-testid="stPopoverBody"] {
-    animation: dropIn 0.32s cubic-bezier(0.2,0.8,0.2,1) both; transform-origin: top right; }
-@keyframes dropIn { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: none; } }
+/* panels drop down when opened and lift away when closed */
+.st-key-settings { transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2,0.8,0.2,1), visibility 0.3s; }
+.st-key-datapanel { transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2,0.8,0.2,1), visibility 0.3s; }
 
 /* slider */
-[data-testid="stPopoverBody"] [data-baseweb="slider"] div[role="slider"] {
+.st-key-settings [data-baseweb="slider"] div[role="slider"] {
     background: #FFFFFF !important; border: none !important;
     box-shadow: 0 0 0 5px rgba(58,134,191,0.35), 0 4px 14px rgba(0,0,0,0.5) !important;
     transition: box-shadow 0.25s ease; }
-[data-testid="stPopoverBody"] [data-baseweb="slider"] div[role="slider"]:hover {
+.st-key-settings [data-baseweb="slider"] div[role="slider"]:hover {
     box-shadow: 0 0 0 9px rgba(58,134,191,0.4), 0 4px 14px rgba(0,0,0,0.5) !important; }
 
 /* text */
@@ -91,6 +84,25 @@ div[data-baseweb="popover"]:has([data-testid="stPopoverBody"]) {
 .note { color: #A9A9AF; font-size: 0.85rem; margin-top: 0.9rem; }
 </style>
 """, unsafe_allow_html=True)
+
+S = st.session_state
+S.setdefault("open", None)
+
+
+def toggle(name):
+    S["open"] = None if S.get("open") == name else name
+
+
+# closed panels stay in the page but are invisible, so their settings are kept
+closed = []
+if S["open"] != "settings":
+    closed.append(".st-key-settings { opacity: 0 !important; visibility: hidden !important; "
+                  "transform: translateY(-14px) scale(0.97) !important; pointer-events: none !important; }")
+if S["open"] != "data":
+    closed.append(".st-key-datapanel { opacity: 0 !important; visibility: hidden !important; "
+                  "transform: translate(-50%, -47%) !important; pointer-events: none !important; }")
+if closed:
+    st.markdown("<style>" + " ".join(closed) + "</style>", unsafe_allow_html=True)
 
 ACCENT = "#3A86BF"
 COLOURS = {"Low": [48, 164, 108], "Medium": [245, 165, 36], "High": [229, 72, 77]}
@@ -156,18 +168,19 @@ def data_view():
 
 with st.container(key="tools"):
     gear, data_btn = st.columns(2)
-    with gear:
-        with st.popover("⚙️", help="Settings"):
-            st.markdown('<div class="setpanel"></div>', unsafe_allow_html=True)
-            st.markdown("**Show levels**")
-            levels = [lv for lv in ORDER if st.checkbox(lv, value=True, key=f"lv_{lv}")]
-            min_score = st.slider("Minimum score", 0.0, 1.0, 0.0, 0.05)
-            show_bld = st.checkbox("Show UNOSAT affected structures", value=True)
-            st.download_button("Download scored grid", grid.to_csv(index=False), "grid_scored.csv", "text/csv")
-    with data_btn:
-        with st.popover("Data"):
-            st.markdown('<div class="datapanel"></div>', unsafe_allow_html=True)
-            data_view()
+    gear.button("⚙️", key="btn_gear", on_click=toggle, args=("settings",), help="Settings")
+    data_btn.button("Data", key="btn_data", on_click=toggle, args=("data",))
+
+with st.container(key="settings"):
+    st.markdown("**Show levels**")
+    levels = [lv for lv in ORDER if st.checkbox(lv, value=True, key=f"lv_{lv}")]
+    min_score = st.slider("Minimum score", 0.0, 1.0, 0.0, 0.05)
+    show_bld = st.checkbox("Show UNOSAT affected structures", value=True)
+    st.download_button("Download scored grid", grid.to_csv(index=False), "grid_scored.csv", "text/csv")
+
+with st.container(key="datapanel"):
+    st.button("Close", key="btn_close", on_click=toggle, args=("data",))
+    data_view()
 
 shown = grid[grid["level"].isin(levels) & (grid["score"] >= min_score)].copy()
 shown["colour"] = shown["level"].map(COLOURS)
