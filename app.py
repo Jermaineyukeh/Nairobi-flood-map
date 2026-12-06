@@ -40,8 +40,6 @@ header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedCon
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), inset 0 -12px 24px rgba(255,255,255,0.01), 0 14px 38px rgba(0,0,0,0.42);
     transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.4s ease; }
 .st-key-brand, .st-key-stats, .st-key-detail, .st-key-settings { overflow: hidden; }
-.st-key-datapanel { background-color: rgba(14,16,20,0.78) !important; }
-.st-key-settings { background-color: rgba(14,16,20,0.72) !important; }
 .st-key-tools button, .st-key-settings button, .st-key-datapanel button { position: relative; color: #FFFFFF !important; border-radius: 999px !important; }
 
 /* faint rim light */
@@ -52,12 +50,10 @@ header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedCon
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; }
 
-/* hover: small lift and a soft blue glow */
+/* hover: small lift only */
 .st-key-brand:hover, .st-key-stats:hover, .st-key-detail:hover,
 .st-key-tools button:hover, .st-key-settings button:hover, .st-key-datapanel button:hover {
-    transform: translateY(-2px) scale(1.008);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -12px 24px rgba(255,255,255,0.015),
-                0 18px 46px rgba(58,134,191,0.18), 0 0 0 1px rgba(255,255,255,0.05); }
+    transform: translateY(-2px); }
 
 /* panels drop down when opened and lift away when closed */
 .st-key-settings { transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2,0.8,0.2,1), visibility 0.3s; }
@@ -70,6 +66,12 @@ header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedCon
     transition: box-shadow 0.25s ease; }
 .st-key-settings [data-baseweb="slider"] div[role="slider"]:hover {
     box-shadow: 0 0 0 9px rgba(58,134,191,0.4), 0 4px 14px rgba(0,0,0,0.5) !important; }
+
+.st-key-datapanel table.gt { width: 100%; border-collapse: collapse; background: transparent; margin-top: 0.2rem; }
+.st-key-datapanel table.gt th { text-align: left !important; color: #A9A9AF; font-size: 0.75rem; font-weight: 500;
+    padding: 0.5rem 0.6rem; border-bottom: 1px solid rgba(255,255,255,0.14); background: transparent; }
+.st-key-datapanel table.gt td { padding: 0.5rem 0.6rem; font-size: 0.9rem; color: #ECECEC;
+    border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; }
 
 /* text */
 .title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1; }
@@ -145,25 +147,41 @@ counts = grid["level"].value_counts().reindex(ORDER).fillna(0).astype(int)
 scale = alt.Scale(domain=ORDER, range=[HEX[lv] for lv in ORDER])
 
 
+def chart_style(chart):
+    return (chart.properties(height=200, background="transparent").configure_view(stroke=None)
+            .configure_axis(labelColor="#D6D6DA", titleColor="#D6D6DA", gridColor="rgba(255,255,255,0.08)",
+                            domainColor="rgba(255,255,255,0.2)", tickColor="rgba(255,255,255,0.2)",
+                            labelFont="DM Sans", titleFont="DM Sans"))
+
+
+def table(df):
+    st.markdown(df.to_html(index=False, border=0, classes="gt"), unsafe_allow_html=True)
+
+
 def data_view():
     st.markdown("**Points by risk level**")
     df = pd.DataFrame({"level": ORDER, "points": [int(counts[lv]) for lv in ORDER]})
     bars = alt.Chart(df).mark_bar().encode(
-        x=alt.X("level:N", sort=ORDER, title=None), y=alt.Y("points:Q", title="Grid points"),
+        x=alt.X("level:N", sort=ORDER, title=None, axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("points:Q", title="Grid points"),
         color=alt.Color("level:N", scale=scale, legend=None))
-    st.altair_chart(bars, use_container_width=True)
+    st.altair_chart(chart_style(bars), use_container_width=True, theme=None)
     st.markdown("**How the scores are spread**")
     hist = alt.Chart(grid).mark_bar().encode(
         x=alt.X("score:Q", bin=alt.Bin(step=0.05), title="Score"), y=alt.Y("count()", title="Grid points"),
         color=alt.Color("level:N", scale=scale, legend=None))
-    st.altair_chart(hist, use_container_width=True)
+    st.altair_chart(chart_style(hist), use_container_width=True, theme=None)
     st.markdown("**Highest scoring grid points**")
-    st.dataframe(grid.sort_values("score", ascending=False).head(100), hide_index=True,
-                 use_container_width=True)
+    cols = ["point_id", "level", "score", "elevation", "slope", "dist_river", "builtup_500", "local_relief_500"]
+    top = grid.sort_values("score", ascending=False).head(25)[cols].round(
+        {"score": 2, "elevation": 0, "slope": 2, "dist_river": 0, "builtup_500": 2, "local_relief_500": 1})
+    table(top.astype({"elevation": int, "dist_river": int}))
     if len(bld):
         st.markdown("**Structures on High points**")
-        top = bld[bld["level"] == "High"].sort_values("score", ascending=False).head(200)
-        st.dataframe(top, hide_index=True, use_container_width=True)
+        high = bld[bld["level"] == "High"].sort_values("score", ascending=False).head(25)
+        high = high[["structure_id", "nearest_point_id", "distance_m", "score", "level"]].round(
+            {"score": 2, "distance_m": 0})
+        table(high.astype({"nearest_point_id": int, "distance_m": int}))
 
 
 with st.container(key="tools"):
