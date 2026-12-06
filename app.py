@@ -14,19 +14,25 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedControl"] { visibility: hidden; height: 0; }
 .block-container { padding: 0 !important; max-width: 100% !important; }
 [data-testid="stVerticalBlock"] { gap: 0; }
-.st-key-brand { position: fixed; top: 22px; left: 28px; z-index: 50; max-width: 470px; padding: 16px 22px;
-                background: rgba(11,11,12,0.78); backdrop-filter: blur(12px); border-radius: 14px; }
+.st-key-brand, .st-key-stats, .st-key-detail {
+    background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0.09) 100%),
+                linear-gradient(rgba(12,12,14,0.5), rgba(12,12,14,0.5));
+    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.2); border-top-color: rgba(255,255,255,0.42); border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.06), 0 14px 40px rgba(0,0,0,0.45); }
+.st-key-tools button { background: rgba(255,255,255,0.1) !important; color: #FFFFFF !important;
+    -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.25) !important; border-radius: 16px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 24px rgba(0,0,0,0.35); }
+.st-key-brand { position: fixed; top: 22px; left: 28px; z-index: 50; max-width: 470px; padding: 16px 22px; }
 .st-key-tools { position: fixed; top: 22px; right: 32px; z-index: 50; width: 190px; }
-.st-key-stats { position: fixed; bottom: 22px; left: 28px; z-index: 50; padding: 14px 26px;
-                background: rgba(11,11,12,0.78); backdrop-filter: blur(12px); border-radius: 14px; }
-.st-key-detail { position: fixed; top: 92px; right: 32px; width: 330px; z-index: 50; padding: 18px 20px;
-                 background: rgba(11,11,12,0.8); backdrop-filter: blur(14px); border-radius: 14px;
-                 border: 1px solid rgba(255,255,255,0.08); }
+.st-key-stats { position: fixed; bottom: 22px; left: 28px; z-index: 50; padding: 10px 22px; width: fit-content; }
+.st-key-detail { position: fixed; top: 92px; right: 32px; width: 330px; z-index: 50; padding: 18px 22px; }
 .title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1; }
 .sub { color: #D6D6DA; font-size: 0.9rem; line-height: 1.4; margin-top: 0.4rem; }
-.stats { display: flex; gap: 2.4rem; align-items: baseline; }
-.stat .n { font-size: 1.9rem; font-weight: 500; letter-spacing: -1px; color: #FFFFFF; }
-.stat .l { color: #D6D6DA; font-size: 0.85rem; white-space: nowrap; }
+.stats { display: flex; gap: 1.6rem; align-items: baseline; }
+.stat .n { font-size: 1.4rem; font-weight: 500; letter-spacing: -0.5px; color: #FFFFFF; }
+.stat .l { color: #D6D6DA; font-size: 0.75rem; white-space: nowrap; }
 .dot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.4rem; }
 .h { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.4px; }
 .k { color: #9A9A9F; font-size: 0.75rem; margin-top: 0.8rem; }
@@ -149,7 +155,7 @@ with st.container(key="stats"):
                     for lv in ORDER)
     if len(bld):
         stats += (f'<div class="stat"><div class="n">{int((bld["level"] == "High").sum()):,}</div>'
-                  '<div class="l"><span class="dot" style="background:#6EAAB4"></span>Structures on High points</div></div>')
+                  '<div class="l"><span class="dot" style="background:#6EAAB4"></span>Structures</div></div>')
     st.markdown(f'<div class="stats">{stats}</div>', unsafe_allow_html=True)
 
 selected = next((r[0] for r in objects.values() if r), None)
