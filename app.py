@@ -27,11 +27,11 @@ header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedCon
 /* liquid glass: soft tint, blur, rim light, inner glow */
 .st-key-brand, .st-key-stats, .st-key-detail, .st-key-tools button,
 [data-testid="stPopoverBody"], [data-testid="stPopoverBody"] button {
-    background: linear-gradient(145deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.03) 38%, rgba(255,255,255,0.06) 100%),
+    background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.015) 40%, rgba(255,255,255,0.03) 100%),
                 rgba(14,16,20,0.42) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(165%) brightness(1.1); backdrop-filter: blur(22px) saturate(165%) brightness(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(130%); backdrop-filter: blur(22px) saturate(130%);
     border: 1px solid rgba(255,255,255,0.09) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -12px 24px rgba(255,255,255,0.025), 0 14px 38px rgba(0,0,0,0.42);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), inset 0 -12px 24px rgba(255,255,255,0.01), 0 14px 38px rgba(0,0,0,0.42);
     overflow: hidden;
     transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.4s ease; }
 .st-key-tools button, [data-testid="stPopoverBody"] button { position: relative; color: #FFFFFF !important; border-radius: 999px !important; }
@@ -40,29 +40,35 @@ header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedCon
 /* rim light */
 .st-key-brand::before, .st-key-stats::before, .st-key-detail::before, .st-key-tools button::before,
 [data-testid="stPopoverBody"]::before, [data-testid="stPopoverBody"] button::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0.8;
-    background: linear-gradient(135deg, rgba(255,255,255,0.5), rgba(255,255,255,0.05) 30%, rgba(255,255,255,0.03) 70%, rgba(255,255,255,0.3));
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0.5;
+    background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.02) 70%, rgba(255,255,255,0.14));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude;
     transition: opacity 0.4s ease; }
 
-/* light sweep on hover */
-.st-key-brand::after, .st-key-stats::after, .st-key-detail::after, .st-key-tools button::after,
-[data-testid="stPopoverBody"] button::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.16) 50%, transparent 65%);
-    transform: translateX(-130%); transition: transform 0.9s cubic-bezier(0.2,0.8,0.2,1); }
-.st-key-brand:hover::after, .st-key-stats:hover::after, .st-key-detail:hover::after, .st-key-tools button:hover::after,
-[data-testid="stPopoverBody"] button:hover::after { transform: translateX(130%); }
-
 /* hover lift and glow */
 .st-key-brand:hover, .st-key-stats:hover, .st-key-detail:hover, .st-key-tools button:hover,
 [data-testid="stPopoverBody"] button:hover {
-    transform: translateY(-2px) scale(1.012);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -12px 24px rgba(255,255,255,0.04),
-                0 18px 46px rgba(58,134,191,0.3), 0 0 0 1px rgba(255,255,255,0.08); }
+    transform: translateY(-2px) scale(1.008);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -12px 24px rgba(255,255,255,0.015),
+                0 18px 46px rgba(58,134,191,0.18), 0 0 0 1px rgba(255,255,255,0.05); }
 .st-key-brand:hover::before, .st-key-stats:hover::before, .st-key-detail:hover::before,
-.st-key-tools button:hover::before, [data-testid="stPopoverBody"] button:hover::before { opacity: 1; }
+.st-key-tools button:hover::before, [data-testid="stPopoverBody"] button:hover::before { opacity: 0.8; }
+
+
+/* data panel, same glass as the settings panel */
+[data-testid="stDialog"] div[role="dialog"] {
+    background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.015) 40%, rgba(255,255,255,0.03) 100%),
+                rgba(14,16,20,0.78) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(130%); backdrop-filter: blur(22px) saturate(130%);
+    border: 1px solid rgba(255,255,255,0.09) !important; border-radius: 24px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 24px 60px rgba(0,0,0,0.55); }
+[data-testid="stDialog"] { background: rgba(0,0,0,0.35); }
+
+/* smooth open */
+[data-testid="stPopoverBody"], [data-testid="stDialog"] div[role="dialog"] {
+    animation: glassIn 0.3s cubic-bezier(0.2,0.8,0.2,1) 0.06s both; transform-origin: top right; }
+@keyframes glassIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 /* slider */
 [data-testid="stPopoverBody"] [data-baseweb="slider"] div[role="slider"] {
