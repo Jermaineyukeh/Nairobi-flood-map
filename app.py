@@ -15,24 +15,25 @@ header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedCon
 .block-container { padding: 0 !important; max-width: 100% !important; }
 [data-testid="stVerticalBlock"] { gap: 0; }
 .st-key-brand, .st-key-stats, .st-key-detail {
-    background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0.09) 100%),
-                linear-gradient(rgba(12,12,14,0.5), rgba(12,12,14,0.5));
-    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.2); border-top-color: rgba(255,255,255,0.42); border-radius: 22px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.06), 0 14px 40px rgba(0,0,0,0.45); }
-.st-key-tools button { background: rgba(255,255,255,0.1) !important; color: #FFFFFF !important;
-    -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.25) !important; border-radius: 16px !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 24px rgba(0,0,0,0.35); }
-.st-key-brand { position: fixed; top: 22px; left: 28px; z-index: 50; max-width: 470px; padding: 16px 22px; }
+    background: rgba(16,16,18,0.58);
+    -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%);
+    border: 1px solid rgba(255,255,255,0.07); border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+.st-key-brand [data-testid="stElementContainer"], .st-key-stats [data-testid="stElementContainer"],
+.st-key-detail [data-testid="stElementContainer"], .st-key-brand [data-testid="stMarkdownContainer"],
+.st-key-stats [data-testid="stMarkdownContainer"], .st-key-detail [data-testid="stMarkdownContainer"] { margin: 0; padding: 0; }
+.st-key-tools button { background: rgba(16,16,18,0.58) !important; color: #FFFFFF !important;
+    -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%);
+    border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 12px !important; }
+.st-key-brand { position: fixed; top: 22px; left: 28px; z-index: 50; width: fit-content; padding: 14px 20px; }
 .st-key-tools { position: fixed; top: 22px; right: 32px; z-index: 50; width: 190px; }
-.st-key-stats { position: fixed; bottom: 22px; left: 28px; z-index: 50; padding: 10px 22px; width: fit-content; }
+.st-key-stats { position: fixed; bottom: 22px; left: 28px; z-index: 50; padding: 12px 20px; width: fit-content; }
 .st-key-detail { position: fixed; top: 92px; right: 32px; width: 330px; z-index: 50; padding: 18px 22px; }
 .title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1; }
-.sub { color: #D6D6DA; font-size: 0.9rem; line-height: 1.4; margin-top: 0.4rem; }
-.stats { display: flex; gap: 1.6rem; align-items: baseline; }
-.stat .n { font-size: 1.4rem; font-weight: 500; letter-spacing: -0.5px; color: #FFFFFF; }
-.stat .l { color: #D6D6DA; font-size: 0.75rem; white-space: nowrap; }
+.sub { color: #D6D6DA; font-size: 0.88rem; line-height: 1.4; margin-top: 0.35rem; max-width: 21rem; }
+.stats { display: flex; gap: 1.5rem; align-items: flex-start; }
+.stat .n { font-size: 1.4rem; font-weight: 500; letter-spacing: -0.5px; color: #FFFFFF; line-height: 1.1; }
+.stat .l { color: #D6D6DA; font-size: 0.75rem; white-space: nowrap; line-height: 1.3; margin-top: 0.15rem; }
 .dot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.4rem; }
 .h { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.4px; }
 .k { color: #9A9A9F; font-size: 0.75rem; margin-top: 0.8rem; }
@@ -147,8 +148,8 @@ except TypeError:
 
 with st.container(key="brand"):
     st.markdown('<div class="title">Nairobi Flood Hotspot Finder</div>'
-                '<div class="sub">Flood susceptibility learned from the UNOSAT flood map of 1 May 2024. '
-                'It ranks places. It is not a forecast.</div>', unsafe_allow_html=True)
+                '<div class="sub">Flood susceptibility learned from the UNOSAT map of 1 May 2024. '
+                'A ranking, not a forecast.</div>', unsafe_allow_html=True)
 
 with st.container(key="stats"):
     stats = "".join(f'<div class="stat"><div class="n">{counts[lv]:,}</div><div class="l">{tag(lv)}</div></div>'
