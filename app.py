@@ -56,19 +56,19 @@ header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedCon
 .st-key-tools button:hover::before, [data-testid="stPopoverBody"] button:hover::before { opacity: 0.8; }
 
 
-/* data panel, same glass as the settings panel */
-[data-testid="stDialog"] div[role="dialog"] {
-    background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.015) 40%, rgba(255,255,255,0.03) 100%),
-                rgba(14,16,20,0.78) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(130%); backdrop-filter: blur(22px) saturate(130%);
-    border: 1px solid rgba(255,255,255,0.09) !important; border-radius: 24px !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 24px 60px rgba(0,0,0,0.55); }
-[data-testid="stDialog"] { background: rgba(0,0,0,0.35); }
+/* both panels drop down under the buttons, top right */
+div[data-baseweb="popover"]:has([data-testid="stPopoverBody"]) {
+    position: fixed !important; top: 76px !important; right: 32px !important; left: auto !important;
+    bottom: auto !important; transform: none !important; z-index: 100 !important; }
+[data-testid="stPopoverBody"]:has(.setpanel) { width: 320px !important; }
+[data-testid="stPopoverBody"]:has(.datapanel) { width: min(920px, calc(100vw - 64px)) !important;
+    max-height: calc(100vh - 120px); overflow-y: auto !important; }
+.setpanel, .datapanel { display: none; }
 
 /* smooth open */
-[data-testid="stPopoverBody"], [data-testid="stDialog"] div[role="dialog"] {
-    animation: glassIn 0.3s cubic-bezier(0.2,0.8,0.2,1) 0.06s both; transform-origin: top right; }
-@keyframes glassIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+[data-testid="stPopoverBody"] {
+    animation: dropIn 0.32s cubic-bezier(0.2,0.8,0.2,1) both; transform-origin: top right; }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: none; } }
 
 /* slider */
 [data-testid="stPopoverBody"] [data-baseweb="slider"] div[role="slider"] {
@@ -133,7 +133,6 @@ counts = grid["level"].value_counts().reindex(ORDER).fillna(0).astype(int)
 scale = alt.Scale(domain=ORDER, range=[HEX[lv] for lv in ORDER])
 
 
-@st.dialog("Data", width="large")
 def data_view():
     st.markdown("**Points by risk level**")
     df = pd.DataFrame({"level": ORDER, "points": [int(counts[lv]) for lv in ORDER]})
@@ -159,13 +158,15 @@ with st.container(key="tools"):
     gear, data_btn = st.columns(2)
     with gear:
         with st.popover("⚙️", help="Settings"):
+            st.markdown('<div class="setpanel"></div>', unsafe_allow_html=True)
             st.markdown("**Show levels**")
             levels = [lv for lv in ORDER if st.checkbox(lv, value=True, key=f"lv_{lv}")]
             min_score = st.slider("Minimum score", 0.0, 1.0, 0.0, 0.05)
             show_bld = st.checkbox("Show UNOSAT affected structures", value=True)
             st.download_button("Download scored grid", grid.to_csv(index=False), "grid_scored.csv", "text/csv")
     with data_btn:
-        if st.button("Data"):
+        with st.popover("Data"):
+            st.markdown('<div class="datapanel"></div>', unsafe_allow_html=True)
             data_view()
 
 shown = grid[grid["level"].isin(levels) & (grid["score"] >= min_score)].copy()
