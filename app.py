@@ -1,3 +1,4 @@
+import altair as alt
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
@@ -10,20 +11,25 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap');
 html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 .stApp { background: #0B0B0C; color: #ECECEC; }
-header[data-testid="stHeader"] { background: transparent; }
-[data-testid="stSidebar"], [data-testid="collapsedControl"] { display: none; }
-.block-container { padding-top: 2.2rem; max-width: 1500px; }
-.title { font-size: 3rem; font-weight: 700; letter-spacing: -1.5px; line-height: 1.05; }
-.sub { color: #9A9A9F; max-width: 44rem; margin-top: 0.5rem; }
-.stats { display: flex; gap: 3.5rem; border-top: 1px solid #2A2A2D; padding-top: 1rem; margin: 1.4rem 0 1.2rem; }
-.stat .n { font-size: 2.4rem; font-weight: 500; letter-spacing: -1px; }
-.stat .l { color: #9A9A9F; font-size: 0.85rem; }
-.dot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.45rem; }
-.h { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
-.k { color: #9A9A9F; font-size: 0.8rem; margin-top: 0.9rem; }
-.v { font-size: 1.15rem; font-weight: 500; border-bottom: 1px solid #232326; padding-bottom: 0.35rem; }
-.note { color: #9A9A9F; font-size: 0.9rem; margin-top: 1rem; }
-.legend { color: #9A9A9F; font-size: 0.85rem; margin-top: 0.6rem; }
+header, footer, #MainMenu, [data-testid="stSidebar"], [data-testid="collapsedControl"] { visibility: hidden; height: 0; }
+.block-container { padding: 0 !important; max-width: 100% !important; }
+[data-testid="stVerticalBlock"] { gap: 0; }
+.st-key-brand { position: fixed; top: 26px; left: 36px; z-index: 50; max-width: 440px; text-shadow: 0 2px 14px #000; }
+.st-key-tools { position: fixed; top: 22px; right: 32px; z-index: 50; width: 190px; }
+.st-key-stats { position: fixed; bottom: 26px; left: 36px; z-index: 50; text-shadow: 0 2px 14px #000; }
+.st-key-detail { position: fixed; top: 92px; right: 32px; width: 330px; z-index: 50; padding: 18px 20px;
+                 background: rgba(11,11,12,0.8); backdrop-filter: blur(14px); border-radius: 14px;
+                 border: 1px solid rgba(255,255,255,0.08); }
+.title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1; }
+.sub { color: #B4B4B9; font-size: 0.85rem; margin-top: 0.35rem; }
+.stats { display: flex; gap: 2.2rem; align-items: baseline; }
+.stat .n { font-size: 1.9rem; font-weight: 500; letter-spacing: -1px; }
+.stat .l { color: #B4B4B9; font-size: 0.8rem; }
+.dot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.4rem; }
+.h { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.4px; }
+.k { color: #9A9A9F; font-size: 0.75rem; margin-top: 0.8rem; }
+.v { font-size: 1.05rem; font-weight: 500; border-bottom: 1px solid #2A2A2D; padding-bottom: 0.3rem; }
+.note { color: #9A9A9F; font-size: 0.85rem; margin-top: 0.9rem; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -59,113 +65,110 @@ def rows(pairs):
     return "".join(f'<div class="k">{k}</div><div class="v">{v}</div>' for k, v in pairs)
 
 
-def level_tag(level):
+def tag(level):
     return f'<span class="dot" style="background:{HEX.get(level, "#777")}"></span>{level}'
 
 
 grid, bld = load()
-
-head, tools = st.columns([14, 1])
-with head:
-    st.markdown('<div class="title">Nairobi Flood Hotspot Finder</div>'
-                '<div class="sub">Flood susceptibility for north and east Nairobi, learned from the UNOSAT '
-                'flood map of 1 May 2024. It ranks places by susceptibility. It is not a forecast.</div>',
-                unsafe_allow_html=True)
-with tools:
-    with st.popover("⚙️", help="Settings", use_container_width=True):
-        st.markdown("**Show levels**")
-        levels = [lv for lv in ORDER if st.checkbox(lv, value=True, key=f"lv_{lv}")]
-        min_score = st.slider("Minimum score", 0.0, 1.0, 0.0, 0.05)
-        show_bld = st.checkbox("Show UNOSAT affected structures", value=True)
-        st.download_button("Download scored grid", grid.to_csv(index=False), "grid_scored.csv", "text/csv")
-
 counts = grid["level"].value_counts().reindex(ORDER).fillna(0).astype(int)
-stats = "".join(f'<div class="stat"><div class="n">{counts[lv]:,}</div><div class="l">{level_tag(lv)} points</div></div>'
-                for lv in ORDER)
-if len(bld):
-    n_high = int((bld["level"] == "High").sum())
-    stats += f'<div class="stat"><div class="n">{n_high:,}</div><div class="l">Structures on High points</div></div>'
-st.markdown(f'<div class="stats">{stats}</div>', unsafe_allow_html=True)
+scale = alt.Scale(domain=ORDER, range=[HEX[lv] for lv in ORDER])
 
-tab_map, tab_data = st.tabs(["Map", "Data"])
 
-with tab_map:
-    left, right = st.columns([3.2, 1])
+@st.dialog("Data", width="large")
+def data_view():
+    st.markdown("**Points by risk level**")
+    df = pd.DataFrame({"level": ORDER, "points": [int(counts[lv]) for lv in ORDER]})
+    bars = alt.Chart(df).mark_bar().encode(
+        x=alt.X("level:N", sort=ORDER, title=None), y=alt.Y("points:Q", title="Grid points"),
+        color=alt.Color("level:N", scale=scale, legend=None))
+    st.altair_chart(bars, use_container_width=True)
+    st.markdown("**How the scores are spread**")
+    hist = alt.Chart(grid).mark_bar().encode(
+        x=alt.X("score:Q", bin=alt.Bin(step=0.05), title="Score"), y=alt.Y("count()", title="Grid points"),
+        color=alt.Color("level:N", scale=scale, legend=None))
+    st.altair_chart(hist, use_container_width=True)
+    st.markdown("**Highest scoring grid points**")
+    st.dataframe(grid.sort_values("score", ascending=False).head(100), hide_index=True,
+                 use_container_width=True)
+    if len(bld):
+        st.markdown("**Structures on High points**")
+        top = bld[bld["level"] == "High"].sort_values("score", ascending=False).head(200)
+        st.dataframe(top, hide_index=True, use_container_width=True)
 
-    shown = grid[grid["level"].isin(levels) & (grid["score"] >= min_score)].copy()
-    shown["colour"] = shown["level"].map(COLOURS)
-    shown["score"] = shown["score"].round(3)
-    layers = [pdk.Layer("ScatterplotLayer", shown, id="grid", get_position=["lon", "lat"],
-                        get_fill_color="colour", get_radius=180, radius_min_pixels=3,
-                        radius_max_pixels=16, opacity=0.9, pickable=True)]
 
-    if show_bld and len(bld):
-        cols_b = ["structure_id", "lon", "lat", "nearest_point_id", "distance_m", "score", "level"]
-        pts = bld[bld["level"].isin(ORDER)][cols_b].copy()
-        pts["score"] = pts["score"].round(3)
-        layers.append(pdk.Layer("ScatterplotLayer", pts, id="structures", get_position=["lon", "lat"],
-                                get_fill_color=[110, 170, 180], get_radius=60, radius_min_pixels=3,
-                                radius_max_pixels=9, pickable=True))
+with st.container(key="tools"):
+    gear, data_btn = st.columns(2)
+    with gear:
+        with st.popover("⚙️", help="Settings"):
+            st.markdown("**Show levels**")
+            levels = [lv for lv in ORDER if st.checkbox(lv, value=True, key=f"lv_{lv}")]
+            min_score = st.slider("Minimum score", 0.0, 1.0, 0.0, 0.05)
+            show_bld = st.checkbox("Show UNOSAT affected structures", value=True)
+            st.download_button("Download scored grid", grid.to_csv(index=False), "grid_scored.csv", "text/csv")
+    with data_btn:
+        if st.button("Data"):
+            data_view()
 
-    view = pdk.ViewState(latitude=float(grid["lat"].mean()), longitude=float(grid["lon"].mean()), zoom=10.5)
-    tooltip = {"html": "<b>{level}</b> · score {score}",
-               "style": {"backgroundColor": "#0B0B0C", "color": "#ECECEC", "border": "1px solid #3A86BF"}}
-    deck = pdk.Deck(layers=layers, initial_view_state=view, tooltip=tooltip, map_style="dark")
+shown = grid[grid["level"].isin(levels) & (grid["score"] >= min_score)].copy()
+shown["colour"] = shown["level"].map(COLOURS)
+shown["score"] = shown["score"].round(3)
+layers = [pdk.Layer("ScatterplotLayer", shown, id="grid", get_position=["lon", "lat"],
+                    get_fill_color="colour", get_radius=180, radius_min_pixels=3,
+                    radius_max_pixels=16, opacity=0.9, pickable=True)]
 
-    objects = {}
-    with left:
-        try:
-            event = st.pydeck_chart(deck, use_container_width=True, height=640, on_select="rerun",
-                                    selection_mode="single-object", key="map")
-            objects = (getattr(event, "selection", None) or {}).get("objects", {})
-        except TypeError:
-            st.pydeck_chart(deck, use_container_width=True)
-        legend = "".join(f'{level_tag(lv)}&nbsp;&nbsp;&nbsp;&nbsp;' for lv in ORDER)
-        st.markdown(f'<div class="legend">{legend}<span class="dot" style="background:#6EAAB4"></span>'
-                    'UNOSAT affected structure</div>', unsafe_allow_html=True)
+if show_bld and len(bld):
+    cols_b = ["structure_id", "lon", "lat", "nearest_point_id", "distance_m", "score", "level"]
+    pts = bld[bld["level"].isin(ORDER)][cols_b].copy()
+    pts["score"] = pts["score"].round(3)
+    layers.append(pdk.Layer("ScatterplotLayer", pts, id="structures", get_position=["lon", "lat"],
+                            get_fill_color=[110, 170, 180], get_radius=60, radius_min_pixels=3,
+                            radius_max_pixels=9, pickable=True))
 
-    selected = next((r[0] for r in objects.values() if r), None)
-    with right:
-        if selected and "structure_id" in selected:
-            level = selected.get("level")
+view = pdk.ViewState(latitude=float(grid["lat"].mean()), longitude=float(grid["lon"].mean()), zoom=10.7)
+tooltip = {"html": "<b>{level}</b> · score {score}",
+           "style": {"backgroundColor": "#0B0B0C", "color": "#ECECEC", "border": "1px solid #3A86BF"}}
+deck = pdk.Deck(layers=layers, initial_view_state=view, tooltip=tooltip, map_style="dark")
+
+objects = {}
+try:
+    event = st.pydeck_chart(deck, use_container_width=True, height=900, on_select="rerun",
+                            selection_mode="single-object", key="map")
+    objects = (getattr(event, "selection", None) or {}).get("objects", {})
+except TypeError:
+    st.pydeck_chart(deck, use_container_width=True)
+
+with st.container(key="brand"):
+    st.markdown('<div class="title">Nairobi Flood Hotspot Finder</div>'
+                '<div class="sub">Flood susceptibility learned from the UNOSAT flood map of 1 May 2024. '
+                'It ranks places. It is not a forecast.</div>', unsafe_allow_html=True)
+
+with st.container(key="stats"):
+    stats = "".join(f'<div class="stat"><div class="n">{counts[lv]:,}</div><div class="l">{tag(lv)}</div></div>'
+                    for lv in ORDER)
+    if len(bld):
+        stats += (f'<div class="stat"><div class="n">{int((bld["level"] == "High").sum()):,}</div>'
+                  '<div class="l"><span class="dot" style="background:#6EAAB4"></span>Structures on High points</div></div>')
+    st.markdown(f'<div class="stats">{stats}</div>', unsafe_allow_html=True)
+
+selected = next((r[0] for r in objects.values() if r), None)
+if selected:
+    with st.container(key="detail"):
+        level = selected.get("level")
+        if "structure_id" in selected:
             st.markdown(f'<div class="h">Structure #{fmt(selected.get("structure_id"), ".0f")}</div>'
-                        + rows([("Risk level", level_tag(level)),
-                                ("Score", fmt(selected.get("score"), ".2f")),
+                        + rows([("Risk level", tag(level)), ("Score", fmt(selected.get("score"), ".2f")),
                                 ("Nearest grid point", f"#{fmt(selected.get('nearest_point_id'), '.0f')}"),
                                 ("Distance to it", fmt(selected.get("distance_m"), ".0f", " m"))])
-                        + f'<div class="note">UNOSAT marked this structure as affected on 1 May 2024. '
+                        + '<div class="note">UNOSAT marked this structure as affected on 1 May 2024. '
                           f'{MEANING.get(level, "")}</div>', unsafe_allow_html=True)
-        elif selected and "point_id" in selected:
-            level = selected.get("level")
+        else:
             full = grid[grid["point_id"] == selected.get("point_id")]
             row = full.iloc[0] if len(full) else selected
             st.markdown(f'<div class="h">Grid point #{fmt(row.get("point_id"), ".0f")}</div>'
-                        + rows([("Risk level", level_tag(level)),
-                                ("Score", fmt(row.get("score"), ".2f")),
+                        + rows([("Risk level", tag(level)), ("Score", fmt(row.get("score"), ".2f")),
                                 ("Elevation", fmt(row.get("elevation"), ".0f", " m")),
                                 ("Slope", fmt(row.get("slope"), ".1f", "°")),
                                 ("Distance to river", fmt(row.get("dist_river"), ".0f", " m")),
                                 ("Built-up share, 500 m", fmt(row.get("builtup_500"), ".0%")),
                                 ("Local relief, 500 m", fmt(row.get("local_relief_500"), ".1f", " m"))])
                         + f'<div class="note">{MEANING.get(level, "")}</div>', unsafe_allow_html=True)
-        else:
-            st.markdown('<div class="h">Click the map</div><div class="note">Click a grid point or a '
-                        'structure to see its score, its level and the features behind it.</div>',
-                        unsafe_allow_html=True)
-
-with tab_data:
-    st.subheader("Points by risk level")
-    st.bar_chart(counts.rename("points"), color=ACCENT)
-    st.subheader("Highest scoring grid points")
-    st.dataframe(grid.sort_values("score", ascending=False).head(100), hide_index=True,
-                 use_container_width=True)
-    if len(bld):
-        st.subheader("Structures on High points")
-        top = bld[bld["level"] == "High"].sort_values("score", ascending=False).head(200)
-        st.dataframe(top, hide_index=True, use_container_width=True)
-
-with st.expander("How to read this map"):
-    st.write("Each point is a place on a 500 m grid. The score from 0 to 1 shows how much the place looks like "
-             "the places that flooded on 1 May 2024. Low is below 0.33, Medium is 0.33 to 0.66 and High is "
-             "above 0.66. A Low score does not mean a place is safe. Scores rank places and are not flood "
-             "probabilities.")
