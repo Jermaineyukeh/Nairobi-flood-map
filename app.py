@@ -28,8 +28,8 @@ header[data-testid="stHeader"] { background: transparent; }
 """, unsafe_allow_html=True)
 
 ACCENT = "#3A86BF"
-COLOURS = {"Low": [74, 78, 86], "Medium": [58, 134, 191], "High": [190, 228, 255]}
-HEX = {"Low": "#4A4E56", "Medium": "#3A86BF", "High": "#BEE4FF"}
+COLOURS = {"Low": [48, 164, 108], "Medium": [245, 165, 36], "High": [229, 72, 77]}
+HEX = {"Low": "#30A46C", "Medium": "#F5A524", "High": "#E5484D"}
 ORDER = ["High", "Medium", "Low"]
 MEANING = {
     "High": "Looks very much like places that flooded on 1 May 2024.",
@@ -65,14 +65,14 @@ def level_tag(level):
 
 grid, bld = load()
 
-head, tools = st.columns([5, 1])
+head, tools = st.columns([14, 1])
 with head:
     st.markdown('<div class="title">Nairobi Flood Hotspot Finder</div>'
                 '<div class="sub">Flood susceptibility for north and east Nairobi, learned from the UNOSAT '
                 'flood map of 1 May 2024. It ranks places by susceptibility. It is not a forecast.</div>',
                 unsafe_allow_html=True)
 with tools:
-    with st.popover("Settings", use_container_width=True):
+    with st.popover("⚙️", help="Settings", use_container_width=True):
         st.markdown("**Show levels**")
         levels = [lv for lv in ORDER if st.checkbox(lv, value=True, key=f"lv_{lv}")]
         min_score = st.slider("Minimum score", 0.0, 1.0, 0.0, 0.05)
